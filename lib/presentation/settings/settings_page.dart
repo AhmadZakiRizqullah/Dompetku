@@ -359,6 +359,20 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 class _ReminderCard extends ConsumerWidget {
   const _ReminderCard();
 
+  void _showSnackBar(
+    BuildContext context,
+    String message, {
+    bool isError = false,
+  }) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? AppColors.accent : AppColors.primary,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isEnabled = ref.watch(reminderEnabledProvider);
@@ -367,6 +381,7 @@ class _ReminderCard extends ConsumerWidget {
     final hourStr = reminderTime.hour.toString().padLeft(2, '0');
     final minuteStr = reminderTime.minute.toString().padLeft(2, '0');
     final timeStr = '$hourStr:$minuteStr';
+    final tzLabel = NotificationService.instance.localTimeZoneLabel;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -405,7 +420,7 @@ class _ReminderCard extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       isEnabled
-                          ? 'Aktif setiap pukul $timeStr WIB'
+                          ? 'Aktif setiap pukul $timeStr $tzLabel'
                           : 'Pengingat harian nonaktif',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
@@ -421,15 +436,15 @@ class _ReminderCard extends ConsumerWidget {
                         await NotificationService.instance.requestPermission();
                     if (!context.mounted) return;
                     if (!granted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                              'Izin notifikasi belum diberikan di pengaturan HP'),
-                          backgroundColor: AppColors.accent,
-                        ),
+                      _showSnackBar(
+                        context,
+                        'Izin notifikasi belum diberikan di pengaturan HP',
+                        isError: true,
                       );
                       return;
                     }
+                    final exactGranted = await NotificationService.instance
+                        .requestExactAlarmPermissionIfNeeded();
                     await NotificationService.instance.scheduleDailyReminder(
                       hour: reminderTime.hour,
                       minute: reminderTime.minute,
@@ -438,25 +453,17 @@ class _ReminderCard extends ConsumerWidget {
                         .read(reminderEnabledProvider.notifier)
                         .setEnabled(true);
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                            'Pengingat harian aktif setiap pukul $timeStr WIB'),
-                        backgroundColor: AppColors.primary,
-                      ),
-                    );
+                    final msg = exactGranted
+                        ? 'Pengingat harian aktif setiap pukul $timeStr $tzLabel'
+                        : 'Pengingat aktif ($timeStr $tzLabel). Aktifkan izin Alarm & pengingat agar selalu tepat waktu.';
+                    _showSnackBar(context, msg);
                   } else {
                     await NotificationService.instance.cancelDailyReminder();
                     ref
                         .read(reminderEnabledProvider.notifier)
                         .setEnabled(false);
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Pengingat harian dinonaktifkan'),
-                        backgroundColor: AppColors.primary,
-                      ),
-                    );
+                    _showSnackBar(context, 'Pengingat harian dinonaktifkan');
                   }
                 },
               ),
@@ -500,12 +507,9 @@ class _ReminderCard extends ConsumerWidget {
                       if (!context.mounted) return;
                       final newH = picked.hour.toString().padLeft(2, '0');
                       final newM = picked.minute.toString().padLeft(2, '0');
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                              'Waktu pengingat diubah ke $newH:$newM WIB'),
-                          backgroundColor: AppColors.primary,
-                        ),
+                      _showSnackBar(
+                        context,
+                        'Waktu pengingat diubah ke $newH:$newM $tzLabel',
                       );
                     }
                   },
@@ -521,7 +525,7 @@ class _ReminderCard extends ConsumerWidget {
                     child: Row(
                       children: [
                         Text(
-                          '$timeStr WIB',
+                          '$timeStr $tzLabel',
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium
@@ -544,14 +548,20 @@ class _ReminderCard extends ConsumerWidget {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () async {
+                  final granted =
+                      await NotificationService.instance.requestPermission();
+                  if (!context.mounted) return;
+                  if (!granted) {
+                    _showSnackBar(
+                      context,
+                      'Izin notifikasi belum diberikan di pengaturan HP',
+                      isError: true,
+                    );
+                    return;
+                  }
                   await NotificationService.instance.showTestNotification();
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Notifikasi tes berhasil dikirim'),
-                      backgroundColor: AppColors.primary,
-                    ),
-                  );
+                  _showSnackBar(context, 'Notifikasi tes berhasil dikirim');
                 },
                 icon: const Icon(Icons.send_rounded, size: 16),
                 label: const Text('Kirim Notifikasi Tes'),
