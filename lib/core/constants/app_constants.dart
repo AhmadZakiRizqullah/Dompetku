@@ -79,7 +79,7 @@ class DefaultWallets {
 // App constants
 class AppConstants {
   static const String appName = 'Dompetku';
-  static const int recentTransactionsLimit = 10;
+  static const int recentTransactionsLimit = 5;
   static const String excelTemplateFileName = 'template_import_dompetku.xlsx';
   static const String excelExportFileName = 'laporan_transaksi_dompetku.xlsx';
   static const String pdfExportFileName = 'laporan_keuangan_dompetku.pdf';

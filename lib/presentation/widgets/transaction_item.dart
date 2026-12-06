@@ -34,9 +34,9 @@ class TransactionItem extends StatelessWidget {
     final amount = data.transaction.amount;
     switch (data.transaction.type) {
       case TransactionType.income:
-        return '+ ${CurrencyFormatter.format(amount)}';
+        return CurrencyFormatter.formatWithSign(amount);
       case TransactionType.expense:
-        return '- ${CurrencyFormatter.format(amount)}';
+        return CurrencyFormatter.formatWithSign(amount, isExpense: true);
       case TransactionType.transfer:
         return CurrencyFormatter.format(amount);
       default:

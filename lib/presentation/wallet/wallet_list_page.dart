@@ -121,6 +121,7 @@ class WalletListPage extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'fab-wallet',
         onPressed: () => _showAddEditWalletSheet(context, ref),
         child: const Icon(Icons.add_rounded),
       ),
@@ -404,7 +405,7 @@ class _AddEditWalletSheetState extends State<AddEditWalletSheet> {
     _nameCtrl = TextEditingController(text: widget.wallet?.name ?? '');
     _balanceCtrl = TextEditingController(
       text: widget.wallet != null
-          ? widget.wallet!.currentBalance.toStringAsFixed(0)
+          ? RupiahInputFormatter.format(widget.wallet!.currentBalance)
           : '',
     );
     if (widget.wallet != null) {
@@ -471,16 +472,18 @@ class _AddEditWalletSheetState extends State<AddEditWalletSheet> {
             // Balance input
             TextFormField(
               controller: _balanceCtrl,
-              keyboardType: TextInputType.number,
+              keyboardType:
+                  const TextInputType.numberWithOptions(signed: true),
+              inputFormatters: [RupiahInputFormatter(allowNegative: true)],
               decoration: InputDecoration(
                 labelText: isEdit ? 'Saldo Saat Ini' : 'Saldo Awal',
                 hintText: '0',
-                prefixText: 'Rp ',
+                prefixText: 'Rp',
                 prefixIcon: const Icon(Icons.attach_money_rounded),
               ),
               validator: (v) {
                 if (v == null || v.isEmpty) return 'Masukkan nominal saldo';
-                if (double.tryParse(v.replaceAll('.', '')) == null) {
+                if (!RegExp(r'[0-9]').hasMatch(v)) {
                   return 'Nominal tidak valid';
                 }
                 return null;
@@ -571,7 +574,7 @@ class _AddEditWalletSheetState extends State<AddEditWalletSheet> {
 
     final name = _nameCtrl.text.trim();
     final balance =
-        double.tryParse(_balanceCtrl.text.replaceAll('.', '')) ?? 0;
+        CurrencyFormatter.parse(_balanceCtrl.text);
 
     final notifier = widget.ref.read(walletNotifierProvider.notifier);
 
@@ -614,7 +617,7 @@ class _AdjustBalanceSheetState extends State<AdjustBalanceSheet> {
   void initState() {
     super.initState();
     _balanceCtrl = TextEditingController(
-        text: widget.wallet.currentBalance.toStringAsFixed(0));
+        text: RupiahInputFormatter.format(widget.wallet.currentBalance));
   }
 
   @override
@@ -659,15 +662,17 @@ class _AdjustBalanceSheetState extends State<AdjustBalanceSheet> {
             const SizedBox(height: 20),
             TextFormField(
               controller: _balanceCtrl,
-              keyboardType: TextInputType.number,
+              keyboardType:
+                  const TextInputType.numberWithOptions(signed: true),
+              inputFormatters: [RupiahInputFormatter(allowNegative: true)],
               decoration: const InputDecoration(
                 labelText: 'Saldo Aktual',
-                prefixText: 'Rp ',
+                prefixText: 'Rp',
                 hintText: '0',
               ),
               validator: (v) {
                 if (v == null || v.isEmpty) return 'Masukkan saldo baru';
-                if (double.tryParse(v.replaceAll('.', '')) == null) {
+                if (!RegExp(r'[0-9]').hasMatch(v)) {
                   return 'Nominal tidak valid';
                 }
                 return null;
@@ -690,7 +695,7 @@ class _AdjustBalanceSheetState extends State<AdjustBalanceSheet> {
   Future<void> _adjust() async {
     if (!_formKey.currentState!.validate()) return;
     final newBalance =
-        double.tryParse(_balanceCtrl.text.replaceAll('.', '')) ?? 0;
+        CurrencyFormatter.parse(_balanceCtrl.text);
     await widget.ref
         .read(walletNotifierProvider.notifier)
         .adjustBalance(widget.wallet, newBalance);

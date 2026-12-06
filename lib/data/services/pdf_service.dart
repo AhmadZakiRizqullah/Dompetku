@@ -362,9 +362,9 @@ class PdfService {
                   ? accentColor
                   : incomeColor;
               final amountText = tx.type == TransactionType.expense
-                  ? '- ${CurrencyFormatter.format(tx.amount)}'
+                  ? CurrencyFormatter.formatWithSign(tx.amount, isExpense: true)
                   : tx.type == TransactionType.income
-                      ? '+ ${CurrencyFormatter.format(tx.amount)}'
+                      ? CurrencyFormatter.formatWithSign(tx.amount)
                       : CurrencyFormatter.format(tx.amount);
 
               final subtitle = tx.type == TransactionType.transfer

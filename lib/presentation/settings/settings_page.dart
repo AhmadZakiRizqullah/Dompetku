@@ -217,7 +217,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             _SettingsTile(
               icon: Icons.info_outline_rounded,
               iconColor: AppColors.textSecondary,
-              title: 'Dompetku v1.1.0',
+              title: 'Dompetku v1.1.1',
               subtitle: 'Aplikasi pencatatan keuangan pribadi (Offline)',
               onTap: () => _showAboutDompetkuDialog(context),
             ),
@@ -255,7 +255,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Dompetku v1.1.0',
+              'Dompetku v1.1.1',
               style: Theme.of(context)
                   .textTheme
                   .titleMedium

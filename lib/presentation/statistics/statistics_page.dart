@@ -285,7 +285,7 @@ class _SummaryCards extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      '${net < 0 ? '-' : '+'} ${CurrencyFormatter.format(net.abs())}',
+                      CurrencyFormatter.formatWithSign(net, isExpense: net < 0),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: netColor,
                             fontWeight: FontWeight.w700,
@@ -479,7 +479,7 @@ class _ExpensePieChartState extends State<_ExpensePieChart> {
                           ),
                     ),
                     Text(
-                      '${pct.toStringAsFixed(1)}%',
+                      '${pct.toStringAsFixed(1).replaceAll('.', ',')}%',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],

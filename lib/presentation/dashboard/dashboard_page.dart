@@ -7,7 +7,6 @@ import '../../providers/wallet_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../providers/user_preferences_provider.dart';
 import '../widgets/total_balance_card.dart';
-import '../widgets/wallet_card.dart';
 import '../widgets/transaction_item.dart';
 import '../widgets/transaction_detail_sheet.dart';
 import '../transaction/add_transaction_page.dart';
@@ -19,12 +18,10 @@ class DashboardPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final totalBalanceAsync = ref.watch(totalBalanceProvider);
-    final walletsAsync = ref.watch(walletsProvider);
     final monthlySummaryAsync = ref.watch(monthlySummaryProvider);
     final recentTxAsync = ref.watch(recentTransactionsProvider);
     final userName = ref.watch(userNameProvider);
     final isBalanceVisible = ref.watch(balanceVisibleProvider);
-    final isWalletsVisible = ref.watch(walletsVisibleProvider);
     final now = DateTime.now();
 
     return Scaffold(
@@ -129,137 +126,25 @@ class DashboardPage extends ConsumerWidget {
               ),
             ),
 
-            // ── Wallets Section ───────────────────────────────────
+            // ── Recent Transactions ────────────────────────────────
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Wallet Saya',
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton(
-                          icon: Icon(
-                            isWalletsVisible
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            size: 20,
-                            color: AppColors.textSecondary,
-                          ),
-                          tooltip: isWalletsVisible
-                              ? 'Sembunyikan Wallet'
-                              : 'Tampilkan Wallet',
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          onPressed: () => ref
-                              .read(walletsVisibleProvider.notifier)
-                              .toggle(),
-                        ),
-                      ],
+                    Text(
+                      'Transaksi Terakhir',
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
+                    // Only the newest few are shown here; the full list
+                    // lives on the Riwayat tab.
                     TextButton(
                       onPressed: () =>
-                          ref.read(bottomNavIndexProvider.notifier).state = 3,
+                          ref.read(bottomNavIndexProvider.notifier).state = 1,
                       child: const Text('Lihat Semua'),
                     ),
                   ],
-                ),
-              ),
-            ),
-
-            SliverToBoxAdapter(
-              child: AnimatedCrossFade(
-                firstChild: walletsAsync.when(
-                  data: (walletList) => walletList.isEmpty
-                      ? _EmptyWallets(
-                          onAdd: () => ref
-                              .read(bottomNavIndexProvider.notifier)
-                              .state = 3,
-                        )
-                      : SizedBox(
-                          height: 140,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            itemCount: walletList.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(width: 12),
-                            itemBuilder: (_, i) => WalletCard(
-                              wallet: walletList[i],
-                            ),
-                          ),
-                        ),
-                  loading: () => const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    child: _LoadingCard(
-                      height: 130,
-                      label: 'Memuat wallet...',
-                    ),
-                  ),
-                  error: (e, _) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: _ErrorCard(
-                      label: 'Gagal memuat wallet',
-                      onRetry: () => ref.invalidate(walletsProvider),
-                    ),
-                  ),
-                ),
-                secondChild: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: InkWell(
-                    onTap: () =>
-                        ref.read(walletsVisibleProvider.notifier).toggle(),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 14),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.visibility_off_outlined,
-                              size: 18, color: AppColors.textSecondary),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Wallet disembunyikan • Ketuk untuk tampilkan',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  color: AppColors.textSecondary,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                crossFadeState: isWalletsVisible
-                    ? CrossFadeState.showFirst
-                    : CrossFadeState.showSecond,
-                duration: const Duration(milliseconds: 250),
-              ),
-            ),
-
-            // ── Recent Transactions ────────────────────────────────
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
-                child: Text(
-                  'Transaksi Terakhir',
-                  style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
             ),
@@ -304,6 +189,7 @@ class DashboardPage extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'fab-dashboard',
         onPressed: () => _openAddTransaction(context),
         backgroundColor: AppColors.accent,
         foregroundColor: AppColors.background,
@@ -466,47 +352,6 @@ class _ErrorCard extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _EmptyWallets extends StatelessWidget {
-  final VoidCallback onAdd;
-  const _EmptyWallets({required this.onAdd});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: GestureDetector(
-        onTap: onAdd,
-        child: Container(
-          height: 130,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: AppColors.secondary.withOpacity(0.3),
-              width: 1.5,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.add_circle_outline_rounded,
-                  color: AppColors.secondary, size: 32),
-              const SizedBox(height: 8),
-              Text(
-                'Tambah Wallet Pertama',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.secondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

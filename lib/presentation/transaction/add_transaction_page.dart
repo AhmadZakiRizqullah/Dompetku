@@ -46,9 +46,9 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage>
     _selectedType = tx?.type ?? TransactionType.expense;
     _selectedDate = tx?.transactionDate ?? DateTime.now();
     _amountCtrl = TextEditingController(
-        text: tx != null ? tx.amount.toStringAsFixed(0) : '');
+        text: tx != null ? RupiahInputFormatter.format(tx.amount) : '');
     _adminFeeCtrl = TextEditingController(
-        text: tx != null ? tx.adminFee.toStringAsFixed(0) : '0');
+        text: tx != null ? RupiahInputFormatter.format(tx.adminFee) : '');
     _noteCtrl = TextEditingController(text: tx?.note ?? '');
     _selectedWalletId = tx?.walletId;
     _selectedToWalletId = tx?.toWalletId;
@@ -219,12 +219,13 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage>
         TextFormField(
           controller: _amountCtrl,
           keyboardType: TextInputType.number,
+          inputFormatters: [RupiahInputFormatter()],
           style: Theme.of(context).textTheme.displayLarge?.copyWith(
                 fontSize: 28,
                 color: _activeColor,
               ),
           decoration: InputDecoration(
-            prefixText: 'Rp ',
+            prefixText: 'Rp',
             prefixStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -246,8 +247,8 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage>
           ),
           validator: (v) {
             if (v == null || v.isEmpty) return 'Masukkan nominal';
-            final parsed = double.tryParse(v.replaceAll('.', ''));
-            if (parsed == null || parsed <= 0) return 'Nominal harus > 0';
+            final parsed = CurrencyFormatter.parse(v);
+            if (parsed <= 0) return 'Nominal harus lebih dari Rp0';
             return null;
           },
         ),
@@ -261,6 +262,7 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage>
         : 'Wallet';
     return DropdownButtonFormField<int>(
       initialValue: _selectedWalletId,
+      isExpanded: true,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: const Icon(Icons.account_balance_wallet_rounded),
@@ -294,6 +296,7 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage>
         wallets.where((w) => w.id != _selectedWalletId).toList();
     return DropdownButtonFormField<int>(
       initialValue: _selectedToWalletId,
+      isExpanded: true,
       decoration: const InputDecoration(
         labelText: 'Wallet Tujuan',
         prefixIcon: Icon(Icons.account_balance_wallet_outlined),
@@ -326,9 +329,10 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage>
     return TextFormField(
       controller: _adminFeeCtrl,
       keyboardType: TextInputType.number,
+      inputFormatters: [RupiahInputFormatter()],
       decoration: const InputDecoration(
         labelText: 'Biaya Admin (opsional)',
-        prefixText: 'Rp ',
+        prefixText: 'Rp',
         hintText: '0',
         prefixIcon: Icon(Icons.price_change_outlined),
       ),
@@ -433,9 +437,9 @@ class _AddTransactionPageState extends ConsumerState<AddTransactionPage>
     if (!_formKey.currentState!.validate()) return;
 
     final amount =
-        double.tryParse(_amountCtrl.text.replaceAll('.', '')) ?? 0;
+        CurrencyFormatter.parse(_amountCtrl.text);
     final adminFee =
-        double.tryParse(_adminFeeCtrl.text.replaceAll('.', '')) ?? 0;
+        CurrencyFormatter.parse(_adminFeeCtrl.text);
 
     final notifier = ref.read(transactionNotifierProvider.notifier);
 

@@ -188,7 +188,7 @@ class _SplashPageState extends State<SplashPage>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'v1.1.0 • Offline & Aman',
+                    'v1.1.1 • Offline & Aman',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,

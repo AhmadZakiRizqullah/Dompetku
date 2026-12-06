@@ -104,6 +104,7 @@ class _TransactionHistoryPageState
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'fab-history',
         onPressed: () => _openAddTransaction(context),
         child: const Icon(Icons.add_rounded),
       ),

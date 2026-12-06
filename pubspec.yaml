@@ -1,7 +1,7 @@
 name: dompetku_tracker
 description: Aplikasi pencatatan keuangan pribadi offline-first dengan Flutter & Drift.
 publish_to: 'none'
-version: 1.1.0+3
+version: 1.1.1+4
 
 environment:
   sdk: '>=3.2.0 <4.0.0'

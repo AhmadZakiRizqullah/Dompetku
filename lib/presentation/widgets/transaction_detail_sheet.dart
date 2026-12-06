@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../data/local/daos/transaction_dao.dart';
 import '../../providers/transaction_provider.dart';
@@ -48,12 +49,12 @@ class TransactionDetailSheet extends ConsumerWidget {
           ),
           _DetailRow(
             label: 'Nominal',
-            value: 'Rp ${tx.amount.toStringAsFixed(0)}',
+            value: CurrencyFormatter.format(tx.amount),
           ),
           if (tx.adminFee > 0)
             _DetailRow(
               label: 'Biaya Admin',
-              value: 'Rp ${tx.adminFee.toStringAsFixed(0)}',
+              value: CurrencyFormatter.format(tx.adminFee),
             ),
           _DetailRow(label: 'Wallet', value: data.wallet.name),
           if (data.toWallet != null)
